@@ -1,0 +1,1327 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Discrete Math Suite</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ════════════════════════════════════════
+   RESET & VARS
+═══════════════════════════════════════ */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --bg: #020c18;
+        --bg2: #061222;
+        --border: rgba(255, 255, 255, 0.07);
+        --border-h: rgba(255, 255, 255, 0.14);
+        --tp: #e8f4ff;
+        --tm: #4a6a8a;
+        --td: #7a9ab8;
+        --a1: #00d4ff; /* cyan   – Unit 1 Logic     */
+        --a2: #7c5cfc; /* violet – Unit 2 Combinatorics */
+        --a3: #00e5a0; /* mint   – Unit 3 Graph Theory  */
+        --about: #f59e0b; /* amber  – About         */
+        --glow1: rgba(0, 212, 255, 0.15);
+        --glow2: rgba(124, 92, 252, 0.15);
+        --glow3: rgba(0, 229, 160, 0.15);
+      }
+
+      html,
+      body {
+        height: 100%;
+        overflow-x: hidden;
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: var(--bg);
+        color: var(--tp);
+        perspective: 1500px;
+      }
+
+      /* ════════════════════════════════════════
+   CANVAS BG
+═══════════════════════════════════════ */
+      #bgCanvas {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        transition: transform 0.1s ease-out;
+      }
+
+      /* ════════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════ */
+      .page {
+        position: relative;
+        z-index: 1;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 0 24px 80px;
+      }
+
+      /* ════════════════════════════════════════
+   NAV
+═══════════════════════════════════════ */
+      nav {
+        width: 100%;
+        max-width: 1100px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 28px 0 0;
+        margin-bottom: 0;
+        transform: translateY(-20px);
+        opacity: 0;
+        animation: fadeDown 0.8s forwards;
+      }
+      .nav-logo {
+        font-family: "DM Mono", monospace;
+        font-size: 13px;
+        letter-spacing: 0.12em;
+        color: var(--a1);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        text-shadow: 0 0 15px rgba(0, 212, 255, 0.4);
+      }
+      .nav-logo::before {
+        content: "∞";
+        font-size: 20px;
+        animation: pulse 2.5s ease-in-out infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.4;
+          transform: scale(1.1);
+        }
+      }
+      .nav-tag {
+        font-family: "DM Mono", monospace;
+        font-size: 11px;
+        color: var(--tm);
+        letter-spacing: 0.1em;
+      }
+
+      /* ════════════════════════════════════════
+   HERO
+═══════════════════════════════════════ */
+      .hero {
+        text-align: center;
+        padding: 72px 0 64px;
+        max-width: 780px;
+        position: relative;
+      }
+      .hero-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: "DM Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--a1);
+        background: rgba(0, 212, 255, 0.07);
+        border: 1px solid rgba(0, 212, 255, 0.2);
+        border-radius: 100px;
+        padding: 6px 18px;
+        margin-bottom: 28px;
+        animation: fadeUp 0.7s ease both;
+        backdrop-filter: blur(4px);
+      }
+      .hero-eyebrow::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--a1);
+        box-shadow: 0 0 8px var(--a1);
+        animation: blink 1.4s ease-in-out infinite;
+      }
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.2;
+        }
+      }
+
+      h1 {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: clamp(3.5rem, 9vw, 7rem);
+        line-height: 0.95;
+        letter-spacing: 0.03em;
+        margin-bottom: 24px;
+        animation: fadeUp 0.8s 0.1s ease both;
+        position: relative;
+      }
+      h1 span.line1 {
+        display: block;
+        color: var(--tp);
+        transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+      h1:hover span.line1 {
+        transform: translateZ(30px) scale(1.02);
+      }
+      h1 span.line2 {
+        display: block;
+        background: linear-gradient(90deg, var(--a1), var(--a2), var(--a3), var(--a1));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        background-size: 300%;
+        animation:
+          fadeUp 0.8s 0.1s ease both,
+          gradShift 8s linear infinite;
+        filter: drop-shadow(0 0 20px rgba(0, 212, 255, 0.15));
+      }
+      @keyframes gradShift {
+        0% {
+          background-position: 0%;
+        }
+        100% {
+          background-position: 300%;
+        }
+      }
+
+      .hero-desc {
+        font-size: 17px;
+        font-weight: 300;
+        color: var(--td);
+        line-height: 1.7;
+        margin-bottom: 0;
+        animation: fadeUp 0.9s 0.2s ease both;
+        transform-style: preserve-3d;
+      }
+      .hero-desc strong {
+        color: var(--tp);
+        font-weight: 500;
+      }
+
+      /* ════════════════════════════════════════
+   SECTION LABEL
+═══════════════════════════════════════ */
+      .section-wrap {
+        width: 100%;
+        max-width: 1100px;
+        margin-top: 60px;
+      }
+
+      .section-label {
+        font-family: "DM Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--tm);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        opacity: 0;
+        transform: translateX(-20px);
+        transition: all 0.8s ease-out;
+      }
+      .section-label.visible {
+        opacity: 1;
+        transform: translateX(0);
+      }
+      .section-label::before {
+        content: "//";
+        color: var(--a1);
+      }
+      .section-label::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, var(--border), transparent);
+      }
+
+      /* ════════════════════════════════════════
+   CARDS GRID
+═══════════════════════════════════════ */
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 24px;
+        width: 100%;
+        margin-bottom: 40px;
+        perspective: 1200px;
+      }
+
+      .card {
+        position: relative;
+        background: rgba(6, 18, 34, 0.6);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 36px 32px 32px;
+        cursor: pointer;
+        text-decoration: none;
+        color: inherit;
+        overflow: hidden;
+        transition:
+          border-color 0.4s,
+          background 0.4s,
+          box-shadow 0.4s;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        transform-style: preserve-3d;
+        will-change: transform;
+        opacity: 0;
+        transform: translateY(40px) scale(0.95);
+        transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.6s ease;
+      }
+      .card.visible {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+
+      .card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        transition: opacity 0.5s;
+        border-radius: 24px;
+        background: radial-gradient(
+          800px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+          rgba(255, 255, 255, 0.06),
+          transparent 40%
+        );
+        pointer-events: none;
+      }
+      
+      .card-1::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse at 20% 30%, var(--glow1), transparent 60%);
+        opacity: 0;
+        transition: opacity 0.5s;
+        pointer-events: none;
+      }
+      .card-2::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse at 20% 30%, var(--glow2), transparent 60%);
+        opacity: 0;
+        transition: opacity 0.5s;
+        pointer-events: none;
+      }
+      .card-3::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse at 20% 30%, var(--glow3), transparent 60%);
+        opacity: 0;
+        transition: opacity 0.5s;
+        pointer-events: none;
+      }
+
+      .card:hover {
+        border-color: var(--border-h);
+        background: rgba(8, 22, 42, 0.8);
+      }
+      .card-1:hover {
+        box-shadow: 0 30px 70px -15px rgba(0, 212, 255, 0.15);
+      }
+      .card-2:hover {
+        box-shadow: 0 30px 70px -15px rgba(124, 92, 252, 0.15);
+      }
+      .card-3:hover {
+        box-shadow: 0 30px 70px -15px rgba(0, 229, 160, 0.15);
+      }
+      .card:hover::before, .card:hover::after {
+        opacity: 1;
+      }
+
+      /* card content translate for depth */
+      .card-num, .card-icon, .card-title, .card-desc, .card-cta {
+        transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        transform: translateZ(0px);
+      }
+      .card:hover .card-num { transform: translateZ(40px) translateX(-5px); }
+      .card:hover .card-icon { transform: translateZ(50px) rotate(-4deg) scale(1.1); }
+      .card:hover .card-title { transform: translateZ(30px); }
+      .card:hover .card-desc { transform: translateZ(20px); }
+      .card:hover .card-cta { transform: translateZ(35px); }
+
+      /* card number */
+      .card-num {
+        position: absolute;
+        top: 24px;
+        right: 28px;
+        font-family: "DM Mono", monospace;
+        font-size: 12px;
+        color: var(--tm);
+        letter-spacing: 0.1em;
+      }
+
+      /* icon */
+      .card-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        margin-bottom: 24px;
+        position: relative;
+        z-index: 1;
+        box-shadow: 0 8px 20px -5px rgba(0,0,0,0.3);
+      }
+      .ic-1 {
+        background: rgba(0, 212, 255, 0.15);
+        border: 1px solid rgba(0, 212, 255, 0.25);
+        color: var(--a1);
+      }
+      .ic-2 {
+        background: rgba(124, 92, 252, 0.15);
+        border: 1px solid rgba(124, 92, 252, 0.25);
+        color: var(--a2);
+      }
+      .ic-3 {
+        background: rgba(0, 229, 160, 0.15);
+        border: 1px solid rgba(0, 229, 160, 0.25);
+        color: var(--a3);
+      }
+
+      .card-title {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 32px;
+        letter-spacing: 0.04em;
+        margin-bottom: 12px;
+        line-height: 1;
+        position: relative;
+        z-index: 1;
+      }
+      .card-1 .card-title {
+        color: var(--a1);
+        text-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+      }
+      .card-2 .card-title {
+        color: var(--a2);
+        text-shadow: 0 0 15px rgba(124, 92, 252, 0.3);
+      }
+      .card-3 .card-title {
+        color: var(--a3);
+        text-shadow: 0 0 15px rgba(0, 229, 160, 0.3);
+      }
+
+      .card-desc {
+        font-size: 14px;
+        font-weight: 300;
+        color: var(--td);
+        line-height: 1.7;
+        margin-bottom: 32px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .card-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-family: "DM Mono", monospace;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        position: relative;
+        z-index: 1;
+      }
+      .card-1 .card-cta { color: var(--a1); }
+      .card-2 .card-cta { color: var(--a2); }
+      .card-3 .card-cta { color: var(--a3); }
+      
+      .card:hover .card-cta {
+        gap: 16px;
+      }
+
+      .card-cta .arrow {
+        font-size: 16px;
+        transition: transform 0.3s;
+      }
+      .card:hover .card-cta .arrow {
+        transform: translateX(6px);
+      }
+
+      /* corner accent */
+      .card-corner {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 80px;
+        height: 80px;
+        opacity: 0.06;
+        border-top-left-radius: 80px;
+        transition:
+          opacity 0.4s,
+          width 0.4s,
+          height 0.4s;
+      }
+      .card:hover .card-corner {
+        opacity: 0.2;
+        width: 120px;
+        height: 120px;
+      }
+      .cc-1 { background: var(--a1); }
+      .cc-2 { background: var(--a2); }
+      .cc-3 { background: var(--a3); }
+
+      /* ════════════════════════════════════════
+   ABOUT SECTION
+═══════════════════════════════════════ */
+      .about-box {
+        width: 100%;
+        background: rgba(6, 18, 34, 0.5);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 48px;
+        margin-bottom: 20px;
+        position: relative;
+        overflow: hidden;
+        backdrop-filter: blur(10px);
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 0.8s ease-out;
+      }
+      .about-box.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .about-box::before {
+        content: "";
+        position: absolute;
+        top: -100px;
+        right: -100px;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(
+          circle,
+          rgba(245, 158, 11, 0.1),
+          transparent 70%
+        );
+        pointer-events: none;
+      }
+
+      .about-inner {
+        display: grid;
+        gap: 40px;
+      }
+      @media (min-width: 768px) {
+        .about-inner {
+          grid-template-columns: 1fr 1fr;
+          gap: 60px;
+        }
+      }
+
+      .about-title {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 42px;
+        letter-spacing: 0.06em;
+        color: var(--about);
+        margin-bottom: 20px;
+        text-shadow: 0 0 20px rgba(245, 158, 11, 0.2);
+      }
+      .about-text {
+        font-size: 15px;
+        font-weight: 300;
+        color: var(--td);
+        line-height: 1.8;
+      }
+      .about-text strong {
+        color: var(--tp);
+        font-weight: 500;
+      }
+
+      .about-right {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .topic-chip {
+        display: flex;
+        align-items: flex-start;
+        gap: 18px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 16px;
+        padding: 20px;
+        transition:
+          border-color 0.3s,
+          background 0.3s,
+          transform 0.3s;
+      }
+      .topic-chip:hover {
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(255, 255, 255, 0.12);
+        transform: translateX(8px);
+      }
+      .chip-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        margin-top: 6px;
+        box-shadow: 0 0 10px currentColor;
+      }
+      .chip-name {
+        font-family: "DM Mono", monospace;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+      .chip-desc {
+        font-size: 13px;
+        color: var(--tm);
+        line-height: 1.6;
+        font-weight: 300;
+      }
+
+      /* ════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════ */
+      footer {
+        width: 100%;
+        max-width: 1100px;
+        margin-top: 60px;
+        padding: 40px 0;
+        border-top: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 24px;
+        opacity: 0;
+        transition: opacity 1s ease;
+      }
+      footer.visible {
+        opacity: 1;
+      }
+      .ft-left {
+        font-family: "DM Mono", monospace;
+        font-size: 12px;
+        color: var(--tm);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .ft-left::before {
+        content: "∞";
+        color: var(--a1);
+        font-size: 18px;
+        animation: pulse 3s infinite;
+      }
+      .ft-right {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      .ft-right a {
+        font-family: "DM Mono", monospace;
+        font-size: 11px;
+        color: var(--tm);
+        text-decoration: none;
+        letter-spacing: 0.06em;
+        transition: all 0.3s;
+        padding: 4px 8px;
+        border-radius: 4px;
+        border: 1px solid transparent;
+      }
+      .ft-right a:hover {
+        color: var(--a1);
+        background: rgba(0, 212, 255, 0.05);
+        border-color: rgba(0, 212, 255, 0.1);
+      }
+
+      /* ════════════════════════════════════════
+   TRANSITION EFFECTS
+═══════════════════════════════════════ */
+      .page-transition {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        pointer-events: none;
+        display: flex;
+        overflow: hidden;
+      }
+      .tear-half {
+        flex: 1;
+        background: #020c18;
+        height: 100%;
+        position: relative;
+        transition: transform 0.8s cubic-bezier(0.7, 0, 0.3, 1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .tear-left {
+        transform: translateX(-100%);
+        border-right: 2px dashed rgba(255, 255, 255, 0.1);
+      }
+      .tear-right {
+        transform: translateX(100%);
+        border-left: 2px dashed rgba(255, 255, 255, 0.1);
+      }
+      .page-transition.active .tear-left,
+      .page-transition.active .tear-right {
+        transform: translateX(0);
+      }
+      
+      /* Jagged edge for paper tear */
+      .jagged-edge {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 40px;
+        z-index: 2;
+      }
+      .tear-left .jagged-edge {
+        right: -20px;
+        background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 100" preserveAspectRatio="none"><path d="M0,0 L20,5 L0,10 L20,15 L0,20 L20,25 L0,30 L20,35 L0,40 L20,45 L0,50 L20,55 L0,60 L20,65 L0,70 L20,75 L0,80 L20,85 L0,90 L20,95 L0,100 Z" fill="%23020c18"/></svg>');
+        background-size: 100% 100%;
+      }
+      .tear-right .jagged-edge {
+        left: -20px;
+        background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 100" preserveAspectRatio="none"><path d="M20,0 L0,5 L20,10 L0,15 L20,20 L0,25 L20,30 L0,35 L20,40 L0,45 L20,50 L0,55 L20,60 L0,65 L20,70 L0,75 L20,80 L0,85 L20,90 L0,95 L20,100 Z" fill="%23020c18"/></svg>');
+        background-size: 100% 100%;
+      }
+
+      .transition-logo {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 4rem;
+        color: var(--a1);
+        opacity: 0;
+        transform: scale(0.8);
+        transition: all 0.5s 0.3s;
+      }
+      .page-transition.active .transition-logo {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      /* Zooming effect for clicked card */
+      .card.zooming {
+        z-index: 100;
+        position: fixed;
+        pointer-events: none;
+        transition: all 0.8s cubic-bezier(0.7, 0, 0.3, 1) !important;
+      }
+
+      /* Parallax layers */
+      .parallax-layer {
+        position: fixed;
+        inset: -5%;
+        width: 110%;
+        height: 110%;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .layer-1 { z-index: -3; opacity: 0.3; }
+      .layer-2 { z-index: -2; opacity: 0.15; }
+      .layer-3 { z-index: -1; opacity: 0.1; }
+
+      /* ════════════════════════════════════════
+   ANIMATIONS & UTILS
+═══════════════════════════════════════ */
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px) translateZ(-50px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) translateZ(0);
+        }
+      }
+      
+      @keyframes fadeDown {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--bg);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 100px;
+        border: 1px solid var(--bg);
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ── Page Transition Overlay ── -->
+    <div class="page-transition" id="pageTransition">
+      <div class="tear-half tear-left">
+        <div class="jagged-edge"></div>
+        <div class="transition-logo">DISCRETE</div>
+      </div>
+      <div class="tear-half tear-right">
+        <div class="jagged-edge"></div>
+        <div class="transition-logo">MATH</div>
+      </div>
+    </div>
+
+    <!-- ── Animated Canvas Background ── -->
+    <canvas id="bgCanvas"></canvas>
+    
+    <div class="parallax-layer layer-1" id="pLayer1"></div>
+    <div class="parallax-layer layer-2" id="pLayer2"></div>
+
+    <div class="page">
+      <!-- Nav -->
+      <nav>
+        <div class="nav-logo">Discrete Math Suite</div>
+        <div class="nav-tag">Logic · Combinatorics · Graph Theory</div>
+      </nav>
+
+      <!-- Hero -->
+      <div class="hero">
+        <div class="hero-eyebrow">Discrete Mathematics Calculator Hub</div>
+        <h1>
+          <span class="line1">DISCRETE</span>
+          <span class="line2">MATH SUITE</span>
+        </h1>
+        <p class="hero-desc">
+          One access point for all three units — <strong>logic &amp; proofs</strong>,
+          <strong>combinatorics</strong>, and <strong>graph theory</strong> —
+          each an interactive, exact calculator.<br />
+          Pick a unit below to open its calculator.
+        </p>
+      </div>
+
+      <!-- UNIT 1: Logic & Proofs -->
+      <div class="section-wrap">
+        <div class="section-label">Unit 1 — Logic &amp; Proofs</div>
+        <p
+          style="
+            color: var(--td);
+            font-size: 14px;
+            margin-bottom: 28px;
+            max-width: 900px;
+            line-height: 1.7;
+          "
+        >
+          Propositional logic engine — truth tables, equivalence checking,
+          predicates &amp; quantifiers, and rules of inference, all with
+          exhaustive, exact evaluation.
+        </p>
+
+        <div class="cards">
+          <!-- 1.1 Logic Engine -->
+          <a class="card card-1" href="https://mohan-prasad-d.github.io/DISCRETE-MATH-LOGIC-CALCULATOR/">
+            <div class="card-num">1.1</div>
+            <div class="card-icon ic-1">∴</div>
+            <div class="card-title">Logic Engine</div>
+            <p class="card-desc">
+              Build truth tables, check logical equivalences (De Morgan's,
+              contrapositive, distributive...), evaluate predicates over a
+              domain, and verify arguments via rules of inference.
+            </p>
+            <div class="card-cta">
+              Open Calculator <span class="arrow">→</span>
+            </div>
+            <div class="card-corner cc-1"></div>
+          </a>
+        </div>
+      </div>
+
+      <!-- UNIT 2: Combinatorics -->
+      <div class="section-wrap">
+        <div class="section-label">Unit 2 — Combinatorics</div>
+        <p
+          style="
+            color: var(--td);
+            font-size: 14px;
+            margin-bottom: 28px;
+            max-width: 900px;
+            line-height: 1.7;
+          "
+        >
+          Induction, strong induction, counting principles, the pigeonhole
+          principle, and permutations &amp; combinations with exact
+          big-integer arithmetic.
+        </p>
+
+        <div class="cards">
+          <!-- 2.1 Combinatorics Toolkit -->
+          <a class="card card-2" href="https://aishu-pixel.github.io/calculator-maths/">
+            <div class="card-num">2.1</div>
+            <div class="card-icon ic-2" style="font-size: 15px">nCr</div>
+            <div class="card-title">Combinatorics Toolkit</div>
+            <p class="card-desc">
+              Verify induction sum formulas, solve the strong-induction
+              postage-stamp (Frobenius) problem, apply counting principles,
+              pigeonhole, and permutations &amp; combinations — five tools
+              in one.
+            </p>
+            <div class="card-cta">
+              Open Calculator <span class="arrow">→</span>
+            </div>
+            <div class="card-corner cc-2"></div>
+          </a>
+        </div>
+      </div>
+
+      <!-- UNIT 3: Graph Theory -->
+      <div class="section-wrap">
+        <div class="section-label">Unit 3 — Graph Theory</div>
+        <p
+          style="
+            color: var(--td);
+            font-size: 14px;
+            margin-bottom: 28px;
+            max-width: 900px;
+            line-height: 1.7;
+          "
+        >
+          Graphs &amp; graph models through to matrix representation,
+          connectivity, and Euler / Hamilton paths — build a graph and
+          classify it live, or run advanced structural algorithms.
+        </p>
+
+        <div class="cards">
+          <!-- 3.1 Graph Theory Toolkit -->
+          <a class="card card-3" href="https://nathinmetro11-debug.github.io/calculator/">
+            <div class="card-num">3.1</div>
+            <div class="card-icon ic-3">⬡</div>
+            <div class="card-title">Graph Theory Toolkit</div>
+            <p class="card-desc">
+              Graphs &amp; graph models, terminology, and special graph
+              types (complete, regular, cycle, path, bipartite). Place
+              vertices, connect edges, or load a preset and classify the
+              graph live.
+            </p>
+            <div class="card-cta">
+              Open Calculator <span class="arrow">→</span>
+            </div>
+            <div class="card-corner cc-3"></div>
+          </a>
+
+          <!-- 3.2 3-in-1 Graph Theory Calculator -->
+          <a class="card card-1" href="https://ashwin-07-hub.github.io/Maths-Assignemnt/">
+            <div class="card-num">3.2</div>
+            <div class="card-icon ic-1">⇄</div>
+            <div class="card-title">3-in-1 Graph Calculator</div>
+            <p class="card-desc">
+              Adjacency &amp; incidence matrices with isomorphism checks,
+              connectivity &amp; components (bridges, cut-vertices, shortest
+              paths), and Euler / Hamilton path &amp; cycle detection.
+            </p>
+            <div class="card-cta">
+              Open Calculator <span class="arrow">→</span>
+            </div>
+            <div class="card-corner cc-1"></div>
+          </a>
+        </div>
+      </div>
+
+      <!-- About -->
+      <div class="section-wrap">
+        <div class="section-label">About This Suite</div>
+
+        <div class="about-box">
+          <div class="about-inner">
+            <div class="about-left">
+              <div class="about-title">What is this?</div>
+              <p class="about-text">
+                A single
+                <strong>access hub for three separate calculator sites</strong>,
+                each built independently and covering one unit of a discrete
+                mathematics course: logic &amp; proofs, combinatorics, and
+                graph theory. Every card below opens the live calculator for
+                that topic — nothing is re-hosted, this page just links them
+                together.<br /><br />
+                Built for <strong>discrete mathematics students</strong> who
+                want one bookmark instead of four. Pure
+                <strong>HTML/CSS/JS</strong> — no frameworks, no install.
+              </p>
+            </div>
+            <div class="about-right">
+              <div class="topic-chip">
+                <div class="chip-dot" style="background: var(--a1)"></div>
+                <div class="chip-body">
+                  <div class="chip-name" style="color: var(--a1)">
+                    Unit 1: Logic &amp; Proofs
+                  </div>
+                  <div class="chip-desc">
+                    Truth tables, equivalence checker, predicates &amp;
+                    quantifiers, rules of inference.
+                  </div>
+                </div>
+              </div>
+              <div class="topic-chip">
+                <div class="chip-dot" style="background: var(--a2)"></div>
+                <div class="chip-body">
+                  <div class="chip-name" style="color: var(--a2)">
+                    Unit 2: Combinatorics
+                  </div>
+                  <div class="chip-desc">
+                    Induction, strong induction, counting principles,
+                    pigeonhole, permutations &amp; combinations.
+                  </div>
+                </div>
+              </div>
+              <div class="topic-chip">
+                <div class="chip-dot" style="background: var(--a3)"></div>
+                <div class="chip-body">
+                  <div class="chip-name" style="color: var(--a3)">
+                    Unit 3: Graph Theory
+                  </div>
+                  <div class="chip-desc">
+                    Graph models &amp; classification, matrix &amp;
+                    isomorphism, connectivity, Euler &amp; Hamilton paths.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer>
+        <div class="ft-left">
+          Discrete Math Suite &nbsp;|&nbsp; Mathematics Assignment
+        </div>
+        <div class="ft-right">
+          <a href="https://mohan-prasad-d.github.io/DISCRETE-MATH-LOGIC-CALCULATOR/">Unit 1: Logic Engine</a>
+          <a href="https://aishu-pixel.github.io/calculator-maths/">Unit 2: Combinatorics</a>
+          <a href="https://nathinmetro11-debug.github.io/calculator/">Unit 3: Graph Theory Toolkit</a>
+          <a href="https://ashwin-07-hub.github.io/Maths-Assignemnt/">Unit 3: 3-in-1 Graph Calculator</a>
+        </div>
+      </footer>
+    </div>
+
+    <!-- ════════ CANVAS ANIMATION & INTERACTIVE LOGIC ════════ -->
+    <script>
+      (function () {
+        var canvas = document.getElementById("bgCanvas");
+        var ctx = canvas.getContext("2d");
+        var W,
+          H,
+          particles = [],
+          mouseX = 0,
+          mouseY = 0,
+          scrollY = 0;
+        var PARTICLE_COUNT = 100;
+        var LINE_DIST = 140;
+
+        function resize() {
+          W = canvas.width = window.innerWidth;
+          H = canvas.height = window.innerHeight;
+        }
+
+        /* ── Particle ── */
+        function Particle() {
+          this.reset();
+        }
+        Particle.prototype.reset = function () {
+          this.x = Math.random() * W;
+          this.y = Math.random() * H;
+          this.vx = (Math.random() - 0.5) * 0.4;
+          this.vy = (Math.random() - 0.5) * 0.4;
+          this.r = Math.random() * 1.8 + 0.4;
+          var pick = Math.floor(Math.random() * 3);
+          this.color = pick === 0 ? "0,212,255" : pick === 1 ? "124,92,252" : "0,229,160";
+          this.alpha = Math.random() * 0.4 + 0.1;
+          this.pulse = Math.random() * Math.PI * 2;
+          this.pulseSpeed = 0.01 + Math.random() * 0.02;
+        };
+        Particle.prototype.update = function () {
+          this.x += this.vx;
+          this.y += this.vy;
+          this.pulse += this.pulseSpeed;
+          if (this.x < -20 || this.x > W + 20 || this.y < -20 || this.y > H + 20) this.reset();
+        };
+        Particle.prototype.draw = function () {
+          var a = this.alpha * (0.5 + 0.5 * Math.sin(this.pulse));
+          // apply parallax based on scroll
+          var px = this.x;
+          var py = this.y - (scrollY * (this.r * 0.05)); 
+          
+          ctx.beginPath();
+          ctx.arc(px, py, this.r, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(" + this.color + "," + a + ")";
+          ctx.fill();
+        };
+
+        /* ── Floating math symbols ── */
+        var symbols = ["∫", "∑", "∂", "∇", "λ", "π", "∞", "Δ", "√", "≈", "k₁", "k₂", "eˣ", "dy/dx", "RK4"];
+        var floaters = [];
+        function Floater(i) {
+          this.sym = symbols[i % symbols.length];
+          this.x = Math.random() * W;
+          this.y = Math.random() * H;
+          this.vx = (Math.random() - 0.5) * 0.25;
+          this.vy = (Math.random() - 0.5) * 0.25;
+          this.alpha = Math.random() * 0.05 + 0.02;
+          this.size = Math.random() * 14 + 10;
+          this.rot = Math.random() * Math.PI * 2;
+          this.rotV = (Math.random() - 0.5) * 0.005;
+          this.parallaxFactor = Math.random() * 0.15 + 0.05;
+        }
+        Floater.prototype.update = function () {
+          this.x += this.vx;
+          this.y += this.vy;
+          this.rot += this.rotV;
+          if (this.x < -50) this.x = W + 50;
+          if (this.x > W + 50) this.x = -50;
+          if (this.y < -50) this.y = H + 50;
+          if (this.y > H + 50) this.y = -50;
+        };
+        Floater.prototype.draw = function () {
+          ctx.save();
+          var py = this.y - (scrollY * this.parallaxFactor);
+          ctx.translate(this.x, py);
+          ctx.rotate(this.rot);
+          ctx.font = this.size + 'px "DM Mono", monospace';
+          ctx.fillStyle = "rgba(0,212,255," + this.alpha + ")";
+          ctx.fillText(this.sym, 0, 0);
+          ctx.restore();
+        };
+
+        function init() {
+          resize();
+          particles = [];
+          for (var i = 0; i < PARTICLE_COUNT; i++) particles.push(new Particle());
+          floaters = [];
+          for (var j = 0; j < 25; j++) floaters.push(new Floater(j));
+        }
+
+        function drawLines() {
+          for (var i = 0; i < particles.length; i++) {
+            for (var j = i + 1; j < particles.length; j++) {
+              var dx = particles[i].x - particles[j].x;
+              var dy = particles[i].y - particles[j].y;
+              var dist = Math.sqrt(dx * dx + dy * dy);
+              if (dist < LINE_DIST) {
+                var a = (1 - dist / LINE_DIST) * 0.15;
+                var py1 = particles[i].y - (scrollY * (particles[i].r * 0.05));
+                var py2 = particles[j].y - (scrollY * (particles[j].r * 0.05));
+                ctx.beginPath();
+                ctx.moveTo(particles[i].x, py1);
+                ctx.lineTo(particles[j].x, py2);
+                ctx.strokeStyle = "rgba(0,180,255," + a + ")";
+                ctx.lineWidth = 0.5;
+                ctx.stroke();
+              }
+            }
+            // mouse connection
+            var py = particles[i].y - (scrollY * (particles[i].r * 0.05));
+            var mdx = particles[i].x - mouseX;
+            var mdy = py - mouseY;
+            var md = Math.sqrt(mdx * mdx + mdy * mdy);
+            if (md < 200) {
+              var ma = (1 - md / 200) * 0.3;
+              ctx.beginPath();
+              ctx.moveTo(particles[i].x, py);
+              ctx.lineTo(mouseX, mouseY);
+              ctx.strokeStyle = "rgba(0,212,255," + ma + ")";
+              ctx.lineWidth = 0.6;
+              ctx.stroke();
+            }
+          }
+        }
+
+        function drawGrid() {
+          var gridOffset = (scrollY * 0.2) % 60;
+          ctx.strokeStyle = "rgba(0,40,80,0.4)";
+          ctx.lineWidth = 1;
+          for (var gx = 0; gx < W; gx += 60) {
+            ctx.beginPath();
+            ctx.moveTo(gx, 0);
+            ctx.lineTo(gx, H);
+            ctx.stroke();
+          }
+          for (var gy = -gridOffset; gy < H; gy += 60) {
+            ctx.beginPath();
+            ctx.moveTo(0, gy);
+            ctx.lineTo(W, gy);
+            ctx.stroke();
+          }
+        }
+
+        function drawVignette() {
+          var grad = ctx.createRadialGradient(W / 2, H / 2, H * 0.4, W / 2, H / 2, H * 1.2);
+          grad.addColorStop(0, "transparent");
+          grad.addColorStop(1, "rgba(2,12,24,0.8)");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        function loop() {
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = "#020c18";
+          ctx.fillRect(0, 0, W, H);
+          drawGrid();
+          for (var f = 0; f < floaters.length; f++) {
+            floaters[f].update();
+            floaters[f].draw();
+          }
+          drawLines();
+          for (var p = 0; p < particles.length; p++) {
+            particles[p].update();
+            particles[p].draw();
+          }
+          drawVignette();
+          requestAnimationFrame(loop);
+        }
+
+        /* ── INTERACTIVE EFFECTS ── */
+        function initInteractions() {
+          const cards = document.querySelectorAll('.card');
+          const transition = document.getElementById('pageTransition');
+          
+          cards.forEach(card => {
+            // Hover 3D Tilt
+            card.addEventListener('mousemove', e => {
+              const rect = card.getBoundingClientRect();
+              const x = e.clientX - rect.left;
+              const y = e.clientY - rect.top;
+              const centerX = rect.width / 2;
+              const centerY = rect.height / 2;
+              const rotateX = (y - centerY) / 10;
+              const rotateY = (centerX - x) / 10;
+              
+              card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+              card.style.setProperty('--mouse-x', `${x}px`);
+              card.style.setProperty('--mouse-y', `${y}px`);
+            });
+            
+            card.addEventListener('mouseleave', () => {
+              card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+            });
+
+            // Transition on Click
+            card.addEventListener('click', e => {
+              e.preventDefault();
+              const href = card.getAttribute('href');
+              const rect = card.getBoundingClientRect();
+              
+              // 1. Zoom effect
+              const zoomCard = card.cloneNode(true);
+              Object.assign(zoomCard.style, {
+                position: 'fixed',
+                top: rect.top + 'px',
+                left: rect.left + 'px',
+                width: rect.width + 'px',
+                height: rect.height + 'px',
+                margin: '0',
+                transition: 'all 0.8s cubic-bezier(0.7, 0, 0.3, 1)',
+                zIndex: '10000',
+                pointerEvents: 'none'
+              });
+              document.body.appendChild(zoomCard);
+              
+              // Trigger zoom
+              requestAnimationFrame(() => {
+                zoomCard.style.top = '0';
+                zoomCard.style.left = '0';
+                zoomCard.style.width = '100vw';
+                zoomCard.style.height = '100vh';
+                zoomCard.style.borderRadius = '0';
+                zoomCard.style.opacity = '0';
+              });
+
+              // 2. Paper Tear Effect
+              setTimeout(() => {
+                transition.classList.add('active');
+                setTimeout(() => {
+                  window.location.href = href;
+                }, 800);
+              }, 100);
+            });
+          });
+
+          // Scroll reveal observer
+          const observerOptions = {
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px"
+          };
+
+          const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+              }
+            });
+          }, observerOptions);
+
+          document.querySelectorAll('.card, .section-label, .about-box, footer').forEach(el => {
+            revealObserver.observe(el);
+          });
+          
+          // Parallax Layers
+          const l1 = document.getElementById('pLayer1');
+          const l2 = document.getElementById('pLayer2');
+          const mathChars = ['∫', '∑', '∂', '∇', 'λ', 'π', '∞', 'Δ', '√', '≈'];
+          
+          for(let i=0; i<15; i++) {
+            const span = document.createElement('span');
+            span.textContent = mathChars[Math.floor(Math.random() * mathChars.length)];
+            span.style.position = 'absolute';
+            span.style.left = Math.random() * 100 + '%';
+            span.style.top = Math.random() * 100 + '%';
+            span.style.fontSize = (Math.random() * 40 + 20) + 'px';
+            span.style.color = 'rgba(0, 212, 255, 0.1)';
+            span.style.fontFamily = 'monospace';
+            l1.appendChild(span);
+          }
+          
+          window.addEventListener('mousemove', (e) => {
+            const moveX = (e.clientX - window.innerWidth/2) * 0.01;
+            const moveY = (e.clientY - window.innerHeight/2) * 0.01;
+            l1.style.transform = `translate(${moveX * 2}px, ${moveY * 2}px)`;
+            l2.style.transform = `translate(${moveX * 4}px, ${moveY * 4}px)`;
+          });
+        }
+
+        window.addEventListener("resize", () => { resize(); init(); });
+        window.addEventListener("mousemove", (e) => { mouseX = e.clientX; mouseY = e.clientY; });
+        window.addEventListener("scroll", () => { scrollY = window.pageYOffset; });
+
+        init();
+        initInteractions();
+        loop();
+      })();
+    </script>
+  </body>
+</html>
